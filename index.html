@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OLX - Buy and Sell Cars, Bikes, Mobiles in India</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --olx-teal: #002f34;
+            --olx-light-bg: #f2f4f5;
+            --bikedekho-orange: #f75d34;
+        }
+
+        body {
+            background-color: #ffffff;
+            color: var(--olx-teal);
+            font-family: Roboto, Arial, sans-serif;
+        }
+
+        /* SPA Display rules */
+        .spa-page { display: none; min-height: 70vh; }
+        #home-page { display: block; }
+
+        /* Custom Navbar Elements */
+        .olx-logo {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--olx-teal);
+            text-decoration: none;
+            letter-spacing: -1px;
+        }
+        .nav-border-input {
+            border: 2px solid var(--olx-teal);
+            border-radius: 4px;
+            height: 48px;
+        }
+        .search-btn-blue {
+            background-color: #002f34;
+            border: none;
+            border-radius: 0 4px 4px 0;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* EXACT MATCH: Rounded Gradient SELL Button from Screenshot 2026-06-16 at 2.29.14 PM.png */
+        .btn-olx-sell {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 48px;
+            padding: 0 20px;
+            font-family: Roboto, Arial, sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: #002f34;
+            border: 5px solid transparent;
+            border-radius: 50px;
+            background: 
+                linear-gradient(#fff, #fff) padding-box, 
+                linear-gradient(135deg, #23e5db 0%, #3a77ff 40%, #ffce32 75%, #ffce32 100%) border-box;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.15);
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+
+        .btn-olx-sell:active {
+            transform: scale(0.96);
+            box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-olx-sell i {
+            font-weight: 900;
+            font-size: 1.2rem;
+            -webkit-text-stroke: 1px #002f34;
+        }
+
+        /* Category Grid Layout Section from Screenshot 2026-06-14 at 12.08.03 AM.jpg */
+        .cat-item {
+            text-align: center;
+            cursor: pointer;
+            padding: 10px;
+            transition: transform 0.2s;
+        }
+        .cat-item:hover {
+            transform: scale(1.05);
+        }
+        .cat-box {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .cat-box img {
+            max-width: 75%;
+            max-height: 75%;
+            object-fit: contain;
+        }
+        .cat-item p {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin: 0;
+            color: #002f34;
+            line-height: 1.2;
+        }
+
+        /* Product Cards */
+        .olx-card {
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            background: #fff;
+            cursor: pointer;
+            position: relative;
+        }
+        .badge-featured {
+            background-color: #ffce32;
+            color: #000;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            position: absolute;
+            top: 135px;
+            left: 8px;
+            text-transform: uppercase;
+            border-radius: 2px;
+        }
+        .heart-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: white;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+        .card-location-footer {
+            font-size: 0.68rem;
+            color: #557477;
+            text-transform: uppercase;
+        }
+
+        /* Blue Promo Box */
+        .promo-blue-box {
+            background-color: #3a77ff;
+            color: white;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            height: 100%;
+        }
+
+        /* EXACT MATCH: Dropdown Mega Menu layout structure from Screenshot 2026-06-16 at 3.00.22 PM.jpg */
+        .mega-menu-panel {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background-color: white;
+            z-index: 999;
+            border-bottom: 2px solid #ced4da;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+            padding: 25px 0;
+        }
+        .mega-menu-heading {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--olx-teal);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .mega-menu-links {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 20px 0;
+        }
+        .mega-menu-links li a {
+            font-size: 0.82rem;
+            color: #4a6669;
+            text-decoration: none;
+            display: block;
+            padding: 4px 0;
+        }
+        .mega-menu-links li a:hover {
+            color: #000;
+        }
+
+        /* Chat Window styling tweaks */
+        .chat-box-container {
+            height: 500px;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            background-color: #fff;
+            overflow: hidden;
+        }
+        .chat-sidebar {
+            border-right: 1px solid #ced4da;
+            height: 100%;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+        .chat-main {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .chat-messages {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #fdfdfd;
+        }
+        .msg-bubble {
+            max-width: 70%;
+            padding: 10px 14px;
+            border-radius: 15px;
+            margin-bottom: 10px;
+        }
+        .msg-sent {
+            background-color: #e2f7f5;
+            color: var(--olx-teal);
+            align-self: flex-end;
+            margin-left: auto;
+        }
+        .msg-received {
+            background-color: #f0f2f5;
+            color: #333;
+        }
+
+        /* Footer Styling */
+        .olx-footer-top { background-color: #ebeee6; color: #002f34; font-size: 0.8rem; }
+        .olx-footer-bottom { background-color: #002f34; color: white; font-size: 0.75rem; }
+    </style>
+</head>
+<body>
+
+    <!-- ========================================== -->
+    <!-- GLOBAL NAVIGATION HEAD                     -->
+    <!-- ========================================== -->
+    <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top py-2 position-relative">
+        <div class="container d-flex flex-column gap-2">
+            <div class="d-flex w-100 align-items-center justify-content-between gap-2">
+                <a class="olx-logo navigate-btn" href="#" data-target="home-page">olx</a>
+                
+                <div class="d-none d-md-flex align-items-center nav-border-input bg-white px-2" style="width: 250px;">
+                    <i class="bi bi-geo-alt fs-5 me-2"></i>
+                    <select class="form-select border-0 bg-transparent p-0 fw-semibold">
+                        <option>India</option>
+                        <option>Nagpur</option>
+                        <option>Mumbai</option>
+                        <option>Pune</option>
+                    </select>
+                </div>
+
+                <!-- ACTIVATED GLOBAL SEARCH FIELD BAR -->
+                <div class="d-flex flex-grow-1 align-items-center nav-border-input bg-white overflow-hidden ms-2">
+                    <input type="text" id="global-search-input" class="form-control border-0 bg-transparent h-100" placeholder="Search &quot;Jobs&quot;, Cars, Mobiles, Bikes and more...">
+                    <button class="search-btn-blue" id="global-search-btn">
+                        <i class="bi bi-search text-white fs-5"></i>
+                    </button>
+                </div>
+
+                <div class="d-flex align-items-center gap-3 ms-3">
+                    <a href="#" class="text-dark position-relative navigate-btn" data-target="favorites-page" style="text-decoration:none;">
+                        <i class="bi bi-heart fs-4"></i>
+                        <span id="fav-counter" class="position-absolute top-0 start-100 translate-middle badge rounded-circle bg-danger" style="font-size:0.6rem; display:none;">0</span>
+                    </a>
+                    <a href="#" class="fw-bold text-dark navigate-btn" data-target="auth-page" style="text-decoration: underline;">Login</a>
+                    <button class="btn-olx-sell navigate-btn" data-target="sell-page">
+                        <i class="bi bi-plus-lg me-1"></i> SELL
+                    </button>
+                </div>
+            </div>
+
+            <!-- Subcategory Navigation Ribbon Trigger -->
+            <div class="w-100 d-flex gap-3 overflow-auto py-1 border-top mt-2 shadow-none align-items-center" style="font-size: 0.85rem; white-space: nowrap;">
+                <span class="fw-bold text-dark cursor-pointer" id="all-categories-dropdown-btn">ALL CATEGORIES <i class="bi bi-chevron-down"></i></span>
+                <span class="text-secondary filter-category-btn cursor-pointer" data-cat="cars">Cars</span>
+                <span class="text-secondary filter-category-btn cursor-pointer" data-cat="bikes">Motorcycles</span>
+                <span class="text-secondary filter-category-btn cursor-pointer" data-cat="mobiles">Mobile Phones</span>
+                <span class="text-secondary filter-category-btn cursor-pointer" data-cat="properties">For Sale: Houses & Apartments</span>
+                <span class="text-secondary filter-category-btn cursor-pointer" data-cat="electronics">Beds-Wardrobes</span>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MEGA MENU PANEL (Screenshot 2026-06-16)   -->
+        <!-- ========================================== -->
+        <div class="mega-menu-panel" id="megaMenuContainer">
+            <div class="container">
+                <div class="row">
+                    <!-- Cars & Bikes -->
+                    <div class="col-md-3">
+                        <div class="mega-menu-heading filter-category-btn cursor-pointer" data-cat="cars"><i class="bi bi-car-front-fill"></i> Cars</div>
+                        <ul class="mega-menu-links">
+                            <li><a href="#" class="filter-category-btn" data-cat="cars">Maruti Suzuki</a></li>
+                            <li><a href="#" class="filter-category-btn" data-cat="cars">Hyundai Cars</a></li>
+                        </ul>
+                        <div class="mega-menu-heading filter-category-btn cursor-pointer" data-cat="bikes"><i class="bi bi-bicycle"></i> Bikes</div>
+                        <ul class="mega-menu-links">
+                            <li><a href="#" class="filter-category-btn" data-cat="bikes">Motorcycles</a></li>
+                            <li><a href="#" class="filter-category-btn" data-cat="bikes">Scooters</a></li>
+                            <li><a href="#" class="filter-category-btn" data-cat="bikes">Spare Parts</a></li>
+                        </ul>
+                    </div>
+                    <!-- Mobiles & Commercial -->
+                    <div class="col-md-3">
+                        <div class="mega-menu-heading filter-category-btn cursor-pointer" data-cat="mobiles"><i class="bi bi-phone-fill"></i> Mobiles</div>
+                        <ul class="mega-menu-links">
+                            <li><a href="#" class="filter-category-btn" data-cat="mobiles">Mobile Phones</a></li>
+                            <li><a href="#" class="filter-category-btn" data-cat="mobiles">Accessories</a></li>
+                        </ul>
+                        <div class="mega-menu-heading filter-category-btn cursor-pointer" data-cat="cars"><i class="bi bi-truck"></i> Commercial Vehicles</div>
+                        <ul class="mega-menu-links">
+                            <li><a href="#" class="filter-category-btn" data-cat="cars">Commercial & Other Vehicles</a></li>
+                        </ul>
+                    </div>
+                    <!-- Furniture & Fashion & Pets -->
+                    <div class="col-md-3">
+                        <div class="mega-menu-heading filter-category-btn cursor-pointer" data-cat="electronics"><i class="bi bi-lamp-fill"></i> Furniture</div>
+                        <ul class="mega-menu-links">
+                            <li><a href="#" class="filter-category-btn" data-cat="electronics">Sofa & Dining</a></li>
+                            <li><a href="#" class="filter-category-btn" data-cat="electronics">Beds & Wardrobes</a></li>
+                        </ul>
+                        <div class="mega-menu-heading filter-category-btn cursor-pointer" data-cat="jobs"><i class="bi bi-briefcase-fill"></i> Jobs</div>
+                        <ul class="mega-menu-links">
+                            <li><a href="#" class="filter-category-btn" data-cat="jobs">Data entry & Back office</a></li>
+                            <li><a href="#" class="filter-category-btn" data-cat="jobs">Sales & Marketing</a></li>
+                        </ul>
+                    </div>
+                    <!-- Services & Others -->
+                    <div class="col-md-3">
+                        <div class="mega-menu-heading filter-category-btn cursor-pointer" data-cat="properties"><i class="bi bi-building-fill"></i> Properties</div>
+                        <ul class="mega-menu-links">
+                            <li><a href="#" class="filter-category-btn" data-cat="properties">For Sale: Houses & Apartments</a></li>
+                            <li><a href="#" class="filter-category-btn" data-cat="properties">For Rent: Houses & Apartments</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- PAGE 1: HOME PAGE                          -->
+    <!-- ========================================== -->
+    <main id="home-page" class="spa-page py-4">
+        <div class="container mb-4">
+            <div class="card border-0 shadow-sm overflow-hidden" style="background: linear-gradient(90deg, #101c24 0%, #243c4f 100%); color: white;">
+                <div class="row g-0 align-items-center p-3 text-center text-md-start">
+                    <div class="col-md-2 text-center mb-2 mb-md-0">
+                        <span class="fs-3 fw-bold text-white bg-danger px-3 py-1 rounded" style="letter-spacing: -1px;">Bike<span class="text-warning">Dekho</span></span>
+                    </div>
+                    <div class="col-md-7 px-3">
+                        <h5 class="fw-bold mb-1">Looking for a New Bike?</h5>
+                        <p class="small mb-0 opacity-75">Check specs, compare real-time models, and view certified upcoming ex-showroom prices instantly.</p>
+                    </div>
+                    <div class="col-md-3 text-md-end text-center mt-3 mt-md-0">
+                        <a href="https://www.bikedekho.com" target="_blank" class="btn btn-light fw-bold px-4 py-2" style="color: var(--olx-teal); border-radius: 4px;">Search Bikes</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 12 Item Grid Category Triggering Dynamic Category Loads -->
+        <div class="container mb-5">
+            <div class="row row-cols-3 row-cols-sm-4 row-cols-md-6 row-cols-lg-7 g-4 justify-content-start">
+                <div class="col cat-item filter-category-btn" data-cat="cars"><div class="cat-box"><img src="CAR.png" alt="Cars"></div><p>Cars</p></div>
+                <div class="col cat-item filter-category-btn" data-cat="bikes"><div class="cat-box"><img src="BIKE.png" alt="Bikes"></div><p>Bikes</p></div>
+                <div class="col cat-item filter-category-btn" data-cat="properties"><div class="cat-box"><img src="PROPERTY.png" alt="Properties"></div><p>Properties</p></div>
+                <div class="col cat-item filter-category-btn" data-cat="electronics"><div class="cat-box"><img src="FRIDGE.png" alt="Electronics"></div><p>Electronics & Appliances</p></div>
+                <div class="col cat-item filter-category-btn" data-cat="mobiles"><div class="cat-box"><img src="MOBILE.png" alt="Mobiles"></div><p>Mobiles</p></div>
+                <div class="col cat-item filter-category-btn" data-cat="cars"><div class="cat-box"><img src="TAXI.avif" alt="Commercial"></div><p>Commercial Vehicles & Spares</p></div>
+                <div class="col cat-item filter-category-btn" data-cat="jobs"><div class="cat-box"><img src="JOB.png" alt="Jobs"></div><p>Jobs</p></div>
+                <div class="col cat-item filter-category-btn" data-cat="electronics"><div class="cat-box"><img src="SOFA.png" alt="Furniture"></div><p>Furniture</p></div>
+                <div class="col cat-item filter-category-btn" data-cat="fashion"><div class="cat-box"><img src="FASHION.png" alt="Fashion"></div><p>Fashion</p></div>
+                <div class="col cat-item filter-category-btn" data-cat="pets"><div class="cat-box"><img src="PET.png" alt="Pets"></div><p>Pets</p></div>
+                <div class="col cat-item filter-category-btn" data-cat="books"><div class="cat-box"><img src="GUITAR.png" alt="Books"></div><p>Books, Sports & Hobbies</p></div>
+                <div class="col cat-item filter-category-btn" data-cat="services"><div class="cat-box"><img src="SERVICE.png" alt="Services"></div><p>Services</p></div>
+            </div>
+        </div>
+
+        <div class="container">
+            <h3 class="mb-4 fw-normal text-dark">Fresh recommendations</h3>
+            <div class="row g-3" id="recommendations-container">
+                <!-- Built automatically via our global matrix layout database array below -->
+            </div>
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- PAGE 2: PRODUCT CATEGORY DYNAMIC GRID      -->
+    <!-- ========================================== -->
+    <section id="products-page" class="spa-page py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3 mb-4">
+                    <div class="bg-white p-3 border rounded">
+                        <h5 class="fw-bold border-bottom pb-2 mb-3">Filters</h5>
+                        <label class="form-label fw-semibold">Sort Selection</label>
+                        <select class="form-select mb-3"><option>Sort by Date</option><option>Verified Only</option></select>
+                        <label class="form-label fw-semibold">Condition</label>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" checked><label class="form-check-label">Pre-Owned</label></div>
+                        <div class="form-check"><input class="form-check-input" type="checkbox"><label class="form-check-label">Brand New</label></div>
+                    </div>
+                </div>
+                <div class="col-md-9">
+                    <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-4">
+                        <h4 class="fw-normal text-dark m-0" id="search-title-label">Displaying Results</h4>
+                    </div>
+                    <!-- TARGET FILTER CONTAINER BOX DECK -->
+                    <div class="row g-3" id="category-filtered-results-target"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PAGE 3: YOUR LIKED ITEMS WISHLIST          -->
+    <!-- ========================================== -->
+    <section id="favorites-page" class="spa-page py-4">
+        <div class="container">
+            <h3 class="mb-4 fw-normal text-dark"><i class="bi bi-heart-fill text-danger me-2"></i>My Bookmarked Watchlist</h3>
+            <div class="row g-3" id="favorites-grid-target">
+                <div class="col-12 text-center py-5 text-muted" id="empty-fav-message">
+                    <i class="bi bi-folder-symlink display-4"></i>
+                    <p class="mt-2">Your saved items collection is currently empty.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PAGE 4: LOGIN / REGISTRATION FORM         -->
+    <!-- ========================================== -->
+    <section id="auth-page" class="spa-page py-5">
+        <div class="container">
+            <div class="card mx-auto shadow-sm" style="max-width: 420px; border-radius:8px;">
+                <div class="card-body p-4 text-center">
+                    <span class="olx-logo d-block mb-4">olx</span>
+                    <h5 class="fw-bold mb-4" id="auth-title">Log into Your Account</h5>
+                    <form id="spa-auth-form">
+                        <div class="form-floating mb-3"><input type="email" class="form-control" placeholder="name@example.com" required><label>Email ID</label></div>
+                        <div class="form-floating mb-3"><input type="password" class="form-control" placeholder="Password" required><label>Password</label></div>
+                        <button class="btn w-100 py-3 text-white fw-bold mb-3" type="submit" style="background-color: var(--olx-teal);">CONTINUE</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PAGE 5: POST AN ITEM FOR SALE (SELL FORM)   -->
+    <!-- ========================================== -->
+    <section id="sell-page" class="spa-page py-4">
+        <div class="container" style="max-width: 650px;">
+            <div class="bg-white p-4 border rounded shadow-sm">
+                <h4 class="fw-bold mb-4 border-bottom pb-2" style="color: var(--olx-teal);">POST YOUR AD ENTRY</h4>
+                <form id="spa-sell-form" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Select Category *</label>
+                        <select class="form-select p-2" id="sellCategory" royal-validate>
+                            <option value="cars">Cars</option>
+                            <option value="bikes">Bikes</option>
+                            <option value="mobiles">Mobiles</option>
+                            <option value="properties">Properties</option>
+                            <option value="electronics">Furniture / Appliances</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Ad Product Title *</label>
+                        <input type="text" class="form-control p-2" id="sellTitle" placeholder="Brand, model, specs" required>
+                        <div class="text-danger small mt-1 d-none" id="err-sellTitle">Title must contain at least 8 parameters.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Price Format (INR) *</label>
+                        <input type="number" class="form-control p-2" id="sellPrice" placeholder="Enter amount" required>
+                        <div class="text-danger small mt-1 d-none" id="err-sellPrice">Provide a clean valuation higher than zero.</div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Image Mock URL Link *</label>
+                        <input type="url" class="form-control p-2" id="sellImage" value="https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=400&q=80">
+                    </div>
+                    <button type="submit" class="btn w-100 py-3 text-white fw-bold" style="background-color: var(--olx-teal);">POST THE ENTRY NOW</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PAGE 6: MESSAGES INBOX                     -->
+    <!-- ========================================== -->
+    <section id="chat-page" class="spa-page py-4">
+        <div class="container">
+            <div class="row g-0 chat-box-container">
+                <div class="col-4 chat-sidebar p-2">
+                    <div class="p-2 border-bottom fw-bold"><i class="bi bi-chat-dots me-2"></i>Inbox Converters</div>
+                    <div class="d-flex align-items-center gap-2 p-2 bg-white rounded mt-2 border border-1">
+                        <i class="bi bi-person-circle fs-3 text-secondary"></i>
+                        <div class="overflow-hidden"><h6 class="m-0 fw-bold small text-truncate">Premium Verified Seller</h6><small class="text-muted small text-truncate d-block">Is it available?</small></div>
+                    </div>
+                </div>
+                <div class="col-8 chat-main">
+                    <div class="p-3 border-bottom bg-light fw-bold">Marketplace Chat Terminal</div>
+                    <div class="chat-messages d-flex flex-column" id="chatMessageTrack">
+                        <div class="msg-bubble msg-received">Hello! Let me know when you'd like to inspect the item.</div>
+                    </div>
+                    <div class="p-2 bg-light border-top mt-auto">
+                        <div class="input-group"><input type="text" class="form-control" id="chatMsgInput" placeholder="Type a message..."><button class="btn btn-dark fw-bold" id="sendChatBtn">SEND</button></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PAGE 7: ACCOUNT DASHBOARD                  -->
+    <!-- ========================================== -->
+    <section id="profile-page" class="spa-page py-4">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card p-3 text-center">
+                        <i class="bi bi-person-bounding-box display-4 text-secondary mb-2"></i>
+                        <h5 class="fw-bold m-0">Guest Account Explorer</h5>
+                        <small class="text-muted">Verified Member</small>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="card p-4">
+                        <h5 class="fw-bold border-bottom pb-2 mb-3">System Parameters</h5>
+                        <p class="text-muted">Manual configuration profile simulation terminal active.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- ========================================== -->
+    <!-- PAGE 8: ITEM DETAILS VIEW VISUALIZER       -->
+    <!-- ========================================== -->
+    <section id="detail-page" class="spa-page py-4">
+        <div class="container">
+            <button class="btn btn-sm btn-secondary mb-3 navigate-btn" data-target="home-page">← Back to Home</button>
+            <div class="row g-4 bg-light p-4 rounded border">
+                <div class="col-md-6 text-center">
+                    <img id="dyn-img" src="" class="img-fluid rounded border bg-white" style="max-height:350px;">
+                </div>
+                <div class="col-md-6">
+                    <h2 id="dyn-price" class="fw-bold text-success"></h2>
+                    <h4 id="dyn-title" class="my-3"></h4>
+                    <p class="text-secondary small">Verified item listing entry. Fully inspected parameters ready for pickup exchange options inside the city bounds.</p>
+                    <hr>
+                    <button class="btn btn-dark py-2 px-4 fw-bold me-2 navigate-btn" data-target="chat-page"><i class="bi bi-chat"></i> Chat with Seller</button>
+                    <button class="btn btn-outline-dark py-2 px-4 fw-bold" id="reveal-phone-btn">Show Phone Number</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- GLOBAL REUSABLE COMPOSITE FOOTER            -->
+    <!-- ========================================== -->
+    <footer class="mt-5">
+        <div class="olx-footer-top py-4 border-top">
+            <div class="container">
+                <div class="row g-3">
+                    <div class="col-6 col-md-3">
+                        <h6 class="fw-bold mb-3 small text-uppercase">Popular Locations</h6>
+                        <ul class="list-unstyled text-secondary small d-flex flex-column gap-1">
+                            <li>Kolkata</li><li>Mumbai</li><li>Chennai</li><li>Pune</li>
+                        </ul>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <h6 class="fw-bold mb-3 small text-uppercase">Trending Locations</h6>
+                        <ul class="list-unstyled text-secondary small d-flex flex-column gap-1">
+                            <li>Bhubaneshwar</li><li>Hyderabad</li><li>Chandigarh</li><li>Nashik</li>
+                        </ul>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <h6 class="fw-bold mb-3 small text-uppercase">About Us</h6>
+                        <ul class="list-unstyled text-secondary small d-flex flex-column gap-1">
+                            <li>About OLX Group</li><li>Careers</li><li>Contact Us</li>
+                        </ul>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <h6 class="fw-bold mb-3 small text-uppercase">Follow Us</h6>
+                        <div class="d-flex gap-3 mb-3 fs-5">
+                            <i class="bi bi-facebook"></i><i class="bi bi-instagram"></i><i class="bi bi-youtube"></i><i class="bi bi-twitter"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="olx-footer-bottom py-4 text-center">
+            <div class="container">
+                <div class="d-flex flex-wrap justify-content-center align-items-center gap-5 opacity-75 mb-3">
+                    <span class="fw-bold fs-5">carwale</span>
+                    <span class="fw-bold fs-5">bikewale</span>
+                    <span class="fw-bold fs-5">cartrade</span>
+                    <span class="fw-bold fs-5">OLX</span>
+                </div>
+                <hr class="border-light opacity-25">
+                <div class="d-flex justify-content-between small opacity-50 px-2">
+                    <span>Help - Sitemap</span>
+                    <span>All rights reserved © 2006-2026 OLX</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+
+            // --- CENTRAL CLASSIFIEDS SELECTION DATABASE ARRAY MATRIX ---
+            const olxProductsDatabase = [
+                // BIKES CATEGORY (5-6 Items)
+                { id: "b1", category: "bikes", title: "Royal Enfield Classic 350 Dual-Channel Stealth", price: 185000, img: "https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=400&q=80", loc: "Nagpur, MH", date: "Today" },
+                { id: "b2", category: "bikes", title: "Yamaha YZF R15 V4 Racing Blue", price: 142000, img: "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=400&q=80", loc: "Kothrud, Pune", date: "Yesterday" },
+                { id: "b3", category: "bikes", title: "KTM Duke 250 ABS Immaculate Engine Condition", price: 165000, img: "https://images.unsplash.com/photo-1599819811279-d5ad9cccf838?auto=format&fit=crop&w=400&q=80", loc: "Andheri, Mumbai", date: "3 Days Ago" },
+                { id: "b4", category: "bikes", title: "Honda Activa 6G Premium Edition Metallic Grey", price: 62000, img: "https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=400&q=80", loc: "Sadat, Nagpur", date: "Jun 12" },
+                { id: "b5", category: "bikes", title: "Suzuki Access 125 Bluetooth Edition SE", price: 58000, img: "https://images.unsplash.com/photo-1511690656952-34342bb7c2f2?auto=format&fit=crop&w=400&q=80", loc: "Firozpur Cantt", date: "Jun 04" },
+                { id: "b6", category: "bikes", title: "Bajaj Pulsar NS200 Dual ABS Matte Black", price: 95000, img: "https://images.unsplash.com/photo-1532298229144-0ec0c57515c7?auto=format&fit=crop&w=400&q=80", loc: "Salt Lake, Kolkata", date: "Today" },
+
+                // CARS CATEGORY
+                { id: "c1", category: "cars", title: "Maruti Suzuki Swift VXI Airbags Checked", price: 420000, img: "https://images.unsplash.com/photo-1542282088-fe8426682b8f?auto=format&fit=crop&w=400&q=80", loc: "Kolathur, Chennai", date: "5 Days Ago" },
+                { id: "c2", category: "cars", title: "Hyundai i20 Asta Elite Petrol Manual", price: 530000, img: "https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=400&q=80", loc: "Civil Lines, Nagpur", date: "Today" },
+                { id: "c3", category: "cars", title: "Tata Nexon XM Sunroof Cruise Model", price: 790000, img: "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=400&q=80", loc: "Bandra, Mumbai", date: "Yesterday" },
+
+                // MOBILES CATEGORY
+                { id: "m1", category: "mobiles", title: "iPhone 14 Pro Max 256GB Deep Purple", price: 84900, img: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=400&q=80", loc: "Samudrapur, MH", date: "Today" },
+                { id: "m2", category: "mobiles", title: "Samsung Galaxy S23 Ultra 5G Phantom Tint", price: 72500, img: "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?auto=format&fit=crop&w=400&q=80", loc: "Deccan, Pune", date: "4 Days Ago" },
+
+                // PROPERTIES & OTHER SECTIONS
+                { id: "p1", category: "properties", title: "3 BHK Luxury Flat High Rise Apartment Complex", price: 8500000, img: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=400&q=80", loc: "Manish Nagar, Nagpur", date: "Jun 14" },
+                { id: "e1", category: "electronics", title: "Samsung Double Door Smart Convertible Refrigerator", price: 24500, img: "https://images.unsplash.com/photo-1588854337236-6889d631faa8?auto=format&fit=crop&w=400&q=80", loc: "Sitabuldi, Nagpur", date: "Yesterday" }
+            ];
+
+            // --- RENDER HOME fresh recommendations AUTOMATICALLY ON BOOT ---
+            function loadHomeRecommendations() {
+                let html = "";
+                olxProductsDatabase.forEach(item => {
+                    html += `
+                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                        <div class="card olx-card h-100" data-product-id="${item.id}">
+                            <div class="heart-btn"><i class="bi bi-heart heart-icon fs-5"></i></div>
+                            <img src="${item.img}" class="card-img-top p-2 rounded" style="height: 155px; object-fit: cover;">
+                            <div class="card-body pt-3 pb-2 px-2">
+                                <h4 class="fw-bold mb-1">₹ ${item.price.toLocaleString('en-IN')}</h4>
+                                <p class="text-dark text-truncate mb-1" style="font-size:0.9rem;">${item.title}</p>
+                                <div class="d-flex justify-content-between card-location-footer mt-3">
+                                    <span>${item.loc}</span>
+                                    <span>${item.date}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+                });
+                $('#recommendations-container').html(html);
+            }
+            loadHomeRecommendations();
+
+            // --- FUNCTION: DYNAMIC FILTER RENDERING PIPELINE CONTROLLER ---
+            function renderFilteredCategory(criterion, type = "category") {
+                let matches = [];
+                let headlineText = "";
+
+                if (type === "category") {
+                    matches = olxProductsDatabase.filter(p => p.category === criterion);
+                    headlineText = "Displaying Listings for " + criterion.toUpperCase();
+                } else if (type === "search") {
+                    matches = olxProductsDatabase.filter(p => p.title.toLowerCase().includes(criterion.toLowerCase()) || p.category.toLowerCase().includes(criterion.toLowerCase()));
+                    headlineText = `Search Results matching: "${criterion}"`;
+                }
+
+                let targetContainer = $('#category-filtered-results-target');
+                $('#search-title-label').text(headlineText);
+                targetContainer.empty();
+
+                if (matches.length === 0) {
+                    targetContainer.html('<div class="col-12 text-center py-5 text-muted"><i class="bi bi-search display-3"></i><p class="mt-2">No product matches found inside database matrix layout arrays.</p></div>');
+                } else {
+                    matches.forEach(item => {
+                        let cardHtml = `
+                        <div class="col-12 col-sm-6 col-md-4">
+                            <div class="card olx-card h-100" data-product-id="${item.id}">
+                                <div class="heart-btn"><i class="bi bi-heart heart-icon fs-5"></i></div>
+                                <img src="${item.img}" class="card-img-top p-2 rounded" style="height: 150px; object-fit: cover;">
+                                <div class="card-body pt-3 pb-2 px-2">
+                                    <h5 class="fw-bold mb-1">₹ ${item.price.toLocaleString('en-IN')}</h5>
+                                    <p class="text-dark text-truncate mb-1" style="font-size:0.88rem;">${item.title}</p>
+                                    <div class="d-flex justify-content-between card-location-footer mt-3">
+                                        <span>${item.loc}</span>
+                                        <span>${item.date}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>`;
+                        targetContainer.append(cardHtml);
+                    });
+                }
+
+                // Smooth SPA view controller transition trigger
+                $('.spa-page').hide();
+                $('#products-page').fadeIn(220);
+                $('#megaMenuContainer').slideUp(150); // Close mega-menu safe
+                window.scrollTo(0, 0);
+            }
+
+            // --- EVENT WIRE 1: BIND CATEGORY ACTION CLICKS (GRID + RIBBON + MEGA-MENU) ---
+            $(document).on('click', '.filter-category-btn', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                let selectedCat = $(this).attr('data-cat');
+                if (selectedCat) {
+                    renderFilteredCategory(selectedCat, "category");
+                }
+            });
+
+            // --- EVENT WIRE 2: ACTIVATED SEARCH BUTTON PIPELINE HANDLING ---
+            $('#global-search-btn').on('click', function() {
+                let searchString = $('#global-search-input').val().trim();
+                if (searchString !== "") {
+                    renderFilteredCategory(searchString, "search");
+                }
+            });
+
+            // Enter key listener tracking on input string fields
+            $('#global-search-input').on('keypress', function(e) {
+                if (e.which === 13) {
+                    let searchString = $(this).val().trim();
+                    if (searchString !== "") {
+                        renderFilteredCategory(searchString, "search");
+                    }
+                }
+            });
+
+            // --- EVENT WIRE 3: ALL CATEGORIES MEGA MENU PANEL TOGGLE SLIDE ---
+            $('#all-categories-dropdown-btn').on('click', function(e) {
+                e.stopPropagation();
+                $('#megaMenuContainer').slideToggle(200);
+            });
+
+            // Click outside navbar boundary closes open panels instantly
+            $(document).on('click', function() {
+                $('#megaMenuContainer').slideUp(150);
+            });
+
+            // --- SPA ROUTER NAVIGATION ENGINE ---
+            $('.navigate-btn').on('click', function(e) {
+                e.preventDefault();
+                let target = $(this).attr('data-target');
+                if (target) {
+                    $('.spa-page').hide();
+                    $('#' + target).fadeIn(200);
+                    window.scrollTo(0, 0);
+                }
+            });
+
+            // --- UNIQUE REAL-TIME HEART COLLECTION WISH COUNTER ---
+            let favoriteCount = 0;
+            $(document).on('click', '.heart-btn', function(e) {
+                e.stopPropagation();
+                let icon = $(this).find('i');
+                let targetId = $(this).closest('.olx-card').attr('data-product-id');
+                let matchedItemData = olxProductsDatabase.find(p => p.id === targetId);
+                
+                icon.toggleClass('bi-heart bi-heart-fill text-danger');
+                
+                if (icon.hasClass('bi-heart-fill')) {
+                    favoriteCount++;
+                    $('#empty-fav-message').hide();
+                    let favCardHtml = `
+                    <div class="col-12 col-sm-6 col-md-4 col-lg-3 column-fav-item" data-fav-match="${targetId}">
+                        <div class="card olx-card h-100" data-product-id="${matchedItemData.id}">
+                            <img src="${matchedItemData.img}" class="card-img-top p-2 rounded" style="height:155px; object-fit:cover;">
+                            <div class="card-body p-2">
+                                <h5 class="fw-bold mb-1">₹ ${matchedItemData.price.toLocaleString('en-IN')}</h5>
+                                <p class="text-dark text-truncate small m-0">${matchedItemData.title}</p>
+                            </div>
+                        </div>
+                    </div>`;
+                    $('#favorites-grid-target').append(favCardHtml);
+                } else {
+                    favoriteCount--;
+                    $('#favorites-grid-target').find(`[data-fav-match="${targetId}"]`).remove();
+                    if (favoriteCount === 0) $('#empty-fav-message').show();
+                }
+                
+                $('#fav-counter').text(favoriteCount).toggle(favoriteCount > 0);
+            });
+
+            // --- DYNAMIC INJECTOR CARD ACTION LOADER FOR DETAILS SECTION ---
+            $(document).on('click', '.olx-card', function() {
+                let targetId = $(this).attr('data-product-id');
+                let item = olxProductsDatabase.find(p => p.id === targetId);
+
+                if (item) {
+                    $('#dyn-price').text("₹ " + item.price.toLocaleString('en-IN'));
+                    $('#dyn-title').text(item.title);
+                    $('#dyn-img').attr('src', item.img);
+
+                    $('.spa-page').hide();
+                    $('#detail-page').fadeIn(200);
+                    window.scrollTo(0, 0);
+                }
+            });
+
+            // --- REVEAL CONTACT ACTION HANDLER ---
+            $('#reveal-phone-btn').on('click', function() {
+                $(this).text('+91 94039 52184').removeClass('btn-outline-dark').addClass('btn-success disabled');
+            });
+
+            // --- INBOX CHAT SEND APPEND SYSTEM MECHANICS ---
+            $('#sendChatBtn').on('click', function() {
+                let msg = $('#chatMsgInput').val().trim();
+                if (msg !== "") {
+                    let bubble = $('<div class="msg-bubble msg-sent"></div>').text(msg);
+                    $('#chatMessageTrack').append(bubble);
+                    $('#chatMsgInput').val('');
+                    $('.chat-messages').scrollTop($('.chat-messages')[0].scrollHeight);
+                }
+            });
+
+            // --- AD POST PIPELINE SIMULATION PUSH ENGINE ---
+            $('#spa-sell-form').on('submit', function(e) {
+                e.preventDefault();
+                let pass = true;
+
+                if ($('#sellTitle').val().trim().length < 8) {
+                    $('#err-sellTitle').removeClass('d-none');
+                    pass = false;
+                } else {
+                    $('#err-sellTitle').addClass('d-none');
+                }
+
+                if (parseFloat($('#sellPrice').val()) <= 0 || $('#sellPrice').val() === "") {
+                    $('#err-sellPrice').removeClass('d-none');
+                    pass = false;
+                } else {
+                    $('#err-sellPrice').addClass('d-none');
+                }
+
+                if (pass) {
+                    let randId = "custom-" + Math.floor(Math.random() * 1000);
+                    let inputObj = {
+                        id: randId,
+                        category: $('#sellCategory').val(),
+                        title: $('#sellTitle').val().trim(),
+                        price: parseFloat($('#sellPrice').val()),
+                        img: $('#sellImage').val().trim(),
+                        loc: "Nagpur Center, MH",
+                        date: "Just Now"
+                    };
+
+                    // Insert entry array data on top index matrices
+                    olxProductsDatabase.unshift(inputObj);
+                    loadHomeRecommendations(); // update list rendering states
+                    
+                    alert("Ad Entry Posted Successfully on Home Recommendations Deck!");
+                    this.reset();
+                    $('.spa-page').hide();
+                    $('#home-page').fadeIn(220);
+                }
+            });
+
+            $('#spa-auth-form').on('submit', function(e) {
+                e.preventDefault();
+                alert("Authentication Success Mock State Computed!");
+                $('.spa-page').hide();
+                $('#home-page').fadeIn(220);
+            });
+        });
+    </script>
+</body>
+</html>
